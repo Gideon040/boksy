@@ -1,0 +1,160 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@400;600;700;800&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  overflow: hidden;
+  font-family: 'Nunito', sans-serif;
+}
+
+/* ── Marquee ── */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  animation: marquee 20s linear infinite;
+}
+
+/* ── Pulse ── */
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* ── Snap sections ── */
+.snap-section {
+  height: 100vh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* ── Section text transitions ── */
+.section-text {
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ══════════════════════════════════════════
+   SPECIAL PHONE TRANSITION ANIMATIONS
+   TODO: Replace with GSAP timelines
+   ══════════════════════════════════════════ */
+
+/* ── 3D CARD FLIP: S1→S2 (desktop) ── */
+@keyframes phoneFlipd {
+  0%   { transform: translateX(-38vw) scale(0.88) rotate(-4deg) perspective(800px) rotateY(0deg); }
+  45%  { transform: translateX(0vw) scale(0.7) rotate(0deg) perspective(800px) rotateY(90deg); }
+  55%  { transform: translateX(0vw) scale(0.7) rotate(0deg) perspective(800px) rotateY(90deg); }
+  100% { transform: translateX(38vw) scale(0.88) rotate(4deg) perspective(800px) rotateY(0deg); }
+}
+@keyframes phoneFlipm {
+  0%   { transform: translateY(80px) scale(0.75) rotate(-2deg) perspective(600px) rotateY(0deg); }
+  45%  { transform: translateY(80px) scale(0.6) rotate(0deg) perspective(600px) rotateY(90deg); }
+  55%  { transform: translateY(80px) scale(0.6) rotate(0deg) perspective(600px) rotateY(90deg); }
+  100% { transform: translateY(80px) scale(0.75) rotate(2deg) perspective(600px) rotateY(0deg); }
+}
+
+/* ── ZOOM THROUGH: S2→S3 (desktop) ── */
+@keyframes phoneZoomd {
+  0%   { transform: translateX(38vw) scale(0.88) rotate(4deg); opacity: 1; }
+  35%  { transform: translateX(0vw) scale(3) rotate(0deg); opacity: 0.6; }
+  50%  { transform: translateX(0vw) scale(3.5) rotate(0deg); opacity: 0; }
+  65%  { transform: translateX(0vw) scale(3) rotate(0deg); opacity: 0; }
+  75%  { transform: translateX(-20vw) scale(1.5) rotate(-2deg); opacity: 0.6; }
+  100% { transform: translateX(-38vw) scale(0.88) rotate(-4deg); opacity: 1; }
+}
+@keyframes phoneZoomm {
+  0%   { transform: translateY(80px) scale(0.75) rotate(2deg); opacity: 1; }
+  35%  { transform: translateY(0px) scale(2.5) rotate(0deg); opacity: 0.6; }
+  50%  { transform: translateY(0px) scale(3) rotate(0deg); opacity: 0; }
+  65%  { transform: translateY(0px) scale(2.5) rotate(0deg); opacity: 0; }
+  75%  { transform: translateY(40px) scale(1.2) rotate(-1deg); opacity: 0.6; }
+  100% { transform: translateY(80px) scale(0.75) rotate(-2deg); opacity: 1; }
+}
+
+/* ── GRAVITY DROP: S3→S4 (desktop) ── */
+@keyframes phoneDropd {
+  0%   { transform: translateX(-38vw) translateY(0px) scale(0.88) rotate(-4deg); }
+  25%  { transform: translateX(-15vw) translateY(110vh) scale(0.6) rotate(12deg); }
+  50%  { transform: translateX(3vw) translateY(-20px) scale(1.08) rotate(-2deg); }
+  70%  { transform: translateX(-1vw) translateY(8px) scale(0.97) rotate(1deg); }
+  85%  { transform: translateX(0vw) translateY(-4px) scale(1.02) rotate(0deg); }
+  100% { transform: translateX(0vw) translateY(0px) scale(1) rotate(0deg); }
+}
+@keyframes phoneDropm {
+  0%   { transform: translateY(80px) scale(0.75) rotate(-2deg); }
+  25%  { transform: translateY(110vh) scale(0.5) rotate(10deg); }
+  50%  { transform: translateY(45px) scale(0.9) rotate(-1deg); }
+  70%  { transform: translateY(68px) scale(0.83) rotate(0.5deg); }
+  85%  { transform: translateY(57px) scale(0.86) rotate(0deg); }
+  100% { transform: translateY(60px) scale(0.85) rotate(0deg); }
+}
+
+/* ── Button styles ── */
+.cta-btn {
+  background: linear-gradient(135deg, #FF6154, #FF7EB3);
+  color: white;
+  border: none;
+  border-radius: 100px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  box-shadow: 0 8px 30px rgba(255, 97, 84, 0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cta-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 12px 40px rgba(255, 97, 84, 0.5);
+}
+.cta-btn:active {
+  transform: scale(0.97);
+}
+
+.cta-yellow {
+  background: #FFD23F;
+  color: #1A1035;
+  border: none;
+  border-radius: 100px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  box-shadow: 0 8px 30px rgba(255, 210, 63, 0.3);
+  transition: transform 0.2s;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+.cta-yellow:hover {
+  transform: scale(1.05);
+}
+.cta-yellow:active {
+  transform: scale(0.97);
+}
+
+.cta-btn-dark {
+  background: white;
+  color: #1A1035;
+  border: none;
+  border-radius: 100px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  box-shadow: 0 8px 30px rgba(255, 255, 255, 0.15);
+  transition: transform 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cta-btn-dark:hover {
+  transform: scale(1.05);
+}
+.cta-btn-dark:active {
+  transform: scale(0.97);
+}
