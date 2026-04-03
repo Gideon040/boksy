@@ -1,21 +1,26 @@
 export const COLORS = {
-  coral: "#FF6154",
-  yellow: "#FFD23F",
-  mint: "#3ECFA0",
-  purple: "#7B61FF",
-  blue: "#4DA1FF",
-  pink: "#FF7EB3",
+  purpleDeep: "#491C6F",
+  purpleMid: "#6B2D8B",
+  magenta: "#A64B65",
+  gold: "#E3B603",
+  goldLight: "#F5D547",
   dark: "#1A1035",
-  cream: "#FFF9F0",
+  white: "#FFFFFF",
+} as const;
+
+export const GRADIENTS = {
+  main: "linear-gradient(45deg, #491C6F 0%, #A64B65 50%, #E3B603 100%)",
+  purpleOnly: "linear-gradient(135deg, #491C6F 0%, #6B2D8B 50%, #3D1F99 100%)",
+  goldBtn: "linear-gradient(135deg, #E3B603 0%, #F5D547 100%)",
 } as const;
 
 export const OCCASIONS = [
-  { emoji: "🎂", label: "Verjaardag", color: COLORS.coral, rotation: -4 },
-  { emoji: "🙈", label: "Sorry!", color: COLORS.purple, rotation: 3 },
-  { emoji: "🎓", label: "Geslaagd", color: COLORS.blue, rotation: -2 },
-  { emoji: "❤️", label: "Valentijn", color: COLORS.pink, rotation: 5 },
-  { emoji: "🙏", label: "Bedankt", color: COLORS.mint, rotation: -3 },
-  { emoji: "🎄", label: "Kerst", color: COLORS.coral, rotation: 2 },
+  { emoji: "🎂", label: "Verjaardag", rotation: -4 },
+  { emoji: "🙈", label: "Sorry!", rotation: 3 },
+  { emoji: "🎓", label: "Geslaagd", rotation: -2 },
+  { emoji: "❤️", label: "Valentijn", rotation: 5 },
+  { emoji: "🙏", label: "Bedankt", rotation: -3 },
+  { emoji: "🎄", label: "Kerst", rotation: 2 },
 ] as const;
 
 export const CHAT_MESSAGES = [
@@ -29,14 +34,20 @@ export const CHAT_MESSAGES = [
 ];
 
 export const STEPS = [
-  { title: "Kies een gelegenheid", desc: "Verjaardag, bedankje, sorry — voor elk moment.", icon: "🎯" },
-  { title: "Bepaal het bedrag", desc: "Vanaf €10. Jij kiest hoeveel.", icon: "💰" },
-  { title: "Maak het persoonlijk", desc: "Naam, berichtje en thema. 30 sec klaar.", icon: "✨" },
-  { title: "Reken af met iDEAL", desc: "Veilig betalen. Geen account nodig.", icon: "🔒" },
-  { title: "Verstuur via WhatsApp", desc: "Deel de link. Zij kiezen zelf een cadeau.", icon: "📲" },
+  { title: "Kies een gelegenheid", desc: "Verjaardag, bedankje, sorry — voor elk moment.", icon: "target" },
+  { title: "Bepaal het bedrag", desc: "Vanaf €10. Jij kiest hoeveel.", icon: "currency" },
+  { title: "Maak het persoonlijk", desc: "Naam, berichtje en thema. 30 sec klaar.", icon: "sparkle" },
+  { title: "Reken af met iDEAL", desc: "Veilig betalen. Geen account nodig.", icon: "lock" },
+  { title: "Verstuur via WhatsApp", desc: "Deel de link. Zij kiezen zelf een cadeau.", icon: "whatsapp" },
 ];
 
-export const STEP_COLORS = [COLORS.coral, COLORS.yellow, COLORS.purple, COLORS.blue, COLORS.mint];
+export const WIZARD_STEPS = [
+  { label: "Kies", color: COLORS.gold },
+  { label: "Persoonlijk", color: COLORS.purpleMid },
+  { label: "Betalen", color: COLORS.magenta },
+] as const;
+
+export const AMOUNTS = [10, 25, 50, 75] as const;
 
 export const NUM_SECTIONS = 7;
 
@@ -55,7 +66,7 @@ export const PHONE_STATES_DESKTOP: PhoneState[] = [
   { x: -38, y: 0,   scale: 0.88, rotate: -4, opacity: 1 },
   { x: 38,  y: 0,   scale: 0.88, rotate: 4,  opacity: 1 },
   { x: -38, y: 0,   scale: 0.88, rotate: -4, opacity: 1 },
-  { x: 0,   y: 0,   scale: 1,    rotate: 0,  opacity: 1 },
+  { x: 0,   y: 60,  scale: 0.85, rotate: 0,  opacity: 1 },
   { x: 0,   y: -60, scale: 0.6,  rotate: 0,  opacity: 0 },
   { x: 0,   y: -60, scale: 0.5,  rotate: 0,  opacity: 0 },
 ];
@@ -65,7 +76,7 @@ export const PHONE_STATES_MOBILE: PhoneState[] = [
   { x: 0, y: 80,  scale: 0.75, rotate: -2, opacity: 1 },
   { x: 0, y: 80,  scale: 0.75, rotate: 2,  opacity: 1 },
   { x: 0, y: 80,  scale: 0.75, rotate: -2, opacity: 1 },
-  { x: 0, y: 60,  scale: 0.85, rotate: 0,  opacity: 1 },
+  { x: 0, y: 50,  scale: 0.9,  rotate: 0,  opacity: 1 },
   { x: 0, y: -40, scale: 0.5,  rotate: 0,  opacity: 0 },
   { x: 0, y: -40, scale: 0.5,  rotate: 0,  opacity: 0 },
 ];

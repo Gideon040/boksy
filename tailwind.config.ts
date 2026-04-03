@@ -6,18 +6,16 @@ const config: Config = {
     extend: {
       colors: {
         boksie: {
-          coral: "#FF6154",
-          yellow: "#FFD23F",
-          mint: "#3ECFA0",
-          purple: "#7B61FF",
-          blue: "#4DA1FF",
-          pink: "#FF7EB3",
-          dark: "#1A1035",
-          cream: "#FFF9F0",
+          'purple-deep': '#491C6F',
+          'purple-mid': '#6B2D8B',
+          'magenta': '#A64B65',
+          'gold': '#E3B603',
+          'gold-light': '#F5D547',
+          'dark': '#1A1035',
         },
       },
       fontFamily: {
-        heading: ["Bricolage Grotesque", "sans-serif"],
+        heading: ["Fredoka", "sans-serif"],
         body: ["Nunito", "sans-serif"],
       },
     },

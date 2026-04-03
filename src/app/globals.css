@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@400;600;700;800&display=swap');
 
 * {
   margin: 0;
@@ -31,6 +30,13 @@ body {
   50% { opacity: 1; }
 }
 
+/* ── Glow orb float ── */
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(15px, -20px); }
+  66% { transform: translate(-10px, 15px); }
+}
+
 /* ── Snap sections ── */
 .snap-section {
   height: 100vh;
@@ -44,117 +50,75 @@ body {
               transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ══════════════════════════════════════════
-   SPECIAL PHONE TRANSITION ANIMATIONS
-   TODO: Replace with GSAP timelines
-   ══════════════════════════════════════════ */
-
-/* ── 3D CARD FLIP: S1→S2 (desktop) ── */
-@keyframes phoneFlipd {
-  0%   { transform: translateX(-38vw) scale(0.88) rotate(-4deg) perspective(800px) rotateY(0deg); }
-  45%  { transform: translateX(0vw) scale(0.7) rotate(0deg) perspective(800px) rotateY(90deg); }
-  55%  { transform: translateX(0vw) scale(0.7) rotate(0deg) perspective(800px) rotateY(90deg); }
-  100% { transform: translateX(38vw) scale(0.88) rotate(4deg) perspective(800px) rotateY(0deg); }
-}
-@keyframes phoneFlipm {
-  0%   { transform: translateY(80px) scale(0.75) rotate(-2deg) perspective(600px) rotateY(0deg); }
-  45%  { transform: translateY(80px) scale(0.6) rotate(0deg) perspective(600px) rotateY(90deg); }
-  55%  { transform: translateY(80px) scale(0.6) rotate(0deg) perspective(600px) rotateY(90deg); }
-  100% { transform: translateY(80px) scale(0.75) rotate(2deg) perspective(600px) rotateY(0deg); }
-}
-
-/* ── ZOOM THROUGH: S2→S3 (desktop) ── */
-@keyframes phoneZoomd {
-  0%   { transform: translateX(38vw) scale(0.88) rotate(4deg); opacity: 1; }
-  35%  { transform: translateX(0vw) scale(3) rotate(0deg); opacity: 0.6; }
-  50%  { transform: translateX(0vw) scale(3.5) rotate(0deg); opacity: 0; }
-  65%  { transform: translateX(0vw) scale(3) rotate(0deg); opacity: 0; }
-  75%  { transform: translateX(-20vw) scale(1.5) rotate(-2deg); opacity: 0.6; }
-  100% { transform: translateX(-38vw) scale(0.88) rotate(-4deg); opacity: 1; }
-}
-@keyframes phoneZoomm {
-  0%   { transform: translateY(80px) scale(0.75) rotate(2deg); opacity: 1; }
-  35%  { transform: translateY(0px) scale(2.5) rotate(0deg); opacity: 0.6; }
-  50%  { transform: translateY(0px) scale(3) rotate(0deg); opacity: 0; }
-  65%  { transform: translateY(0px) scale(2.5) rotate(0deg); opacity: 0; }
-  75%  { transform: translateY(40px) scale(1.2) rotate(-1deg); opacity: 0.6; }
-  100% { transform: translateY(80px) scale(0.75) rotate(-2deg); opacity: 1; }
-}
-
-/* ── GRAVITY DROP: S3→S4 (desktop) ── */
-@keyframes phoneDropd {
-  0%   { transform: translateX(-38vw) translateY(0px) scale(0.88) rotate(-4deg); }
-  25%  { transform: translateX(-15vw) translateY(110vh) scale(0.6) rotate(12deg); }
-  50%  { transform: translateX(3vw) translateY(-20px) scale(1.08) rotate(-2deg); }
-  70%  { transform: translateX(-1vw) translateY(8px) scale(0.97) rotate(1deg); }
-  85%  { transform: translateX(0vw) translateY(-4px) scale(1.02) rotate(0deg); }
-  100% { transform: translateX(0vw) translateY(0px) scale(1) rotate(0deg); }
-}
-@keyframes phoneDropm {
-  0%   { transform: translateY(80px) scale(0.75) rotate(-2deg); }
-  25%  { transform: translateY(110vh) scale(0.5) rotate(10deg); }
-  50%  { transform: translateY(45px) scale(0.9) rotate(-1deg); }
-  70%  { transform: translateY(68px) scale(0.83) rotate(0.5deg); }
-  85%  { transform: translateY(57px) scale(0.86) rotate(0deg); }
-  100% { transform: translateY(60px) scale(0.85) rotate(0deg); }
-}
-
 /* ── Button styles ── */
-.cta-btn {
-  background: linear-gradient(135deg, #FF6154, #FF7EB3);
-  color: white;
+.cta-gold {
+  background: linear-gradient(135deg, #E3B603 0%, #F5D547 100%);
+  color: #1A1035;
   border: none;
-  border-radius: 100px;
+  border-radius: 8px;
+  padding: 14px 32px;
+  font-family: 'Fredoka', sans-serif;
   font-weight: 800;
+  font-size: 16px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 20px rgba(227, 182, 3, 0.3);
   cursor: pointer;
-  font-family: 'Nunito', sans-serif;
-  box-shadow: 0 8px 30px rgba(255, 97, 84, 0.35);
   transition: transform 0.2s, box-shadow 0.2s;
   -webkit-tap-highlight-color: transparent;
 }
-.cta-btn:hover {
+.cta-gold:hover {
   transform: scale(1.05);
-  box-shadow: 0 12px 40px rgba(255, 97, 84, 0.5);
+  box-shadow: 0 8px 30px rgba(227, 182, 3, 0.5);
 }
-.cta-btn:active {
+.cta-gold:active {
   transform: scale(0.97);
 }
 
-.cta-yellow {
-  background: #FFD23F;
-  color: #1A1035;
-  border: none;
-  border-radius: 100px;
-  font-weight: 800;
-  cursor: pointer;
-  font-family: 'Bricolage Grotesque', sans-serif;
-  box-shadow: 0 8px 30px rgba(255, 210, 63, 0.3);
-  transition: transform 0.2s;
-  text-transform: uppercase;
-  -webkit-tap-highlight-color: transparent;
-}
-.cta-yellow:hover {
-  transform: scale(1.05);
-}
-.cta-yellow:active {
-  transform: scale(0.97);
-}
-
-.cta-btn-dark {
-  background: white;
-  color: #1A1035;
-  border: none;
-  border-radius: 100px;
-  font-weight: 800;
-  cursor: pointer;
+.cta-outline {
+  background: rgba(255,255,255,0.08);
+  border: 2px solid rgba(255,255,255,0.3);
+  color: white;
+  border-radius: 8px;
+  padding: 12px 28px;
+  font-weight: 700;
   font-family: 'Nunito', sans-serif;
-  box-shadow: 0 8px 30px rgba(255, 255, 255, 0.15);
-  transition: transform 0.2s;
+  cursor: pointer;
+  transition: all 0.2s;
   -webkit-tap-highlight-color: transparent;
 }
-.cta-btn-dark:hover {
-  transform: scale(1.05);
+.cta-outline:hover {
+  background: rgba(255,255,255,0.14);
 }
-.cta-btn-dark:active {
+.cta-outline:active {
   transform: scale(0.97);
+}
+
+/* ── Tape label ── */
+.tape-label {
+  background: #E3B603;
+  color: #1A1035;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 6px 20px;
+  display: inline-block;
+  transform: rotate(-2deg);
+  box-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+}
+
+/* ── Wizard page — override body overflow ── */
+.wizard-page {
+  overflow: auto !important;
+}
+
+/* ── Spinner ── */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ── Progress bar pulse ── */
+@keyframes progressPulse {
+  0%, 100% { box-shadow: 0 0 0 4px currentColor, 0 2px 8px currentColor; opacity: 1; }
+  50% { box-shadow: 0 0 0 8px transparent, 0 2px 12px currentColor; opacity: 0.85; }
 }
