@@ -20,7 +20,7 @@ export default function ScrollDots({ mobile, activeSection, onDotClick }: Scroll
         flexDirection: "column",
         gap: mobile ? 4 : 6,
         zIndex: 200,
-        opacity: activeSection >= 6 ? 0 : mobile ? 0.4 : 0.5,
+        opacity: activeSection >= 8 ? 0 : mobile ? 0.4 : 0.5,
         transition: "opacity 0.6s",
       }}
     >

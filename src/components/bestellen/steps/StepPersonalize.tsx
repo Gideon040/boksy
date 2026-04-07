@@ -2,26 +2,30 @@
 
 import { useRef, useEffect } from "react";
 import { gsap } from "gsap";
-import { COLORS, GRADIENTS } from "@/lib/constants";
+import { COLORS, GRADIENTS, SUGGESTED_MESSAGES } from "@/lib/constants";
 import { WIZARD_EASINGS, WIZARD_DURATIONS } from "@/lib/animations";
 import PhoneMockup from "@/components/phone/PhoneMockup";
 
 interface StepPersonalizeProps {
   recipientName: string;
   message: string;
+  occasion: string | null;
   occasionEmoji: string | null;
+  occasionColor: string | null;
   amount: number | null;
   onNameChange: (name: string) => void;
   onMessageChange: (msg: string) => void;
   mobile: boolean;
 }
 
-const MAX_MESSAGE = 150;
+const MAX_MESSAGE = 250;
 
 export default function StepPersonalize({
   recipientName,
   message,
+  occasion,
   occasionEmoji,
+  occasionColor,
   amount,
   onNameChange,
   onMessageChange,
@@ -54,15 +58,11 @@ export default function StepPersonalize({
   }, []);
 
   const displayName = recipientName || "Ontvanger";
-  const displayInitial = recipientName ? recipientName[0].toUpperCase() : "?";
-  const fs = mobile ? 9 : 11;
+  const themeColor = occasionColor || COLORS.purpleMid;
 
-  // Build chat messages dynamically based on input
-  const chatMessages = [
-    { from: "me" as const, text: "🎁", link: true },
-    { from: "them" as const, text: "Omg wat leuk!! ❤️🎁", link: false },
-    { from: "them" as const, text: "Ik ga shoppen! 🛍️", link: false },
-  ];
+  // Get suggested messages for the selected occasion
+  const occasionId = occasion?.toLowerCase().replace("!", "") || "";
+  const suggestions = SUGGESTED_MESSAGES[occasionId] || SUGGESTED_MESSAGES["zomaar"] || [];
 
   return (
     <div>
@@ -80,7 +80,7 @@ export default function StepPersonalize({
           display: "flex",
           flexDirection: mobile ? "column" : "row",
           gap: mobile ? 20 : 32,
-          maxWidth: mobile ? 440 : 680,
+          maxWidth: mobile ? 440 : 720,
           margin: "0 auto",
           alignItems: mobile ? "stretch" : "flex-start",
         }}
@@ -108,23 +108,23 @@ export default function StepPersonalize({
               type="text"
               value={recipientName}
               onChange={(e) => onNameChange(e.target.value)}
-              placeholder="bijv. Eline"
+              placeholder="Bijv. Eline"
               style={{
                 width: "100%",
                 padding: mobile ? "12px 16px" : "14px 20px",
                 borderRadius: 12,
-                border: `2px solid ${recipientName ? COLORS.gold : "rgba(255,255,255,0.15)"}`,
+                border: `2px solid ${recipientName.length >= 2 ? COLORS.gold : "rgba(255,255,255,0.15)"}`,
                 outline: "none",
                 fontFamily: "'Nunito', sans-serif",
-                fontSize: mobile ? 14 : 16,
+                fontSize: 16,
                 fontWeight: 600,
                 color: "white",
-                background: "rgba(255,255,255,0.06)",
+                background: "rgba(255,255,255,0.08)",
                 transition: "border-color 0.3s",
                 boxSizing: "border-box",
               }}
-              onFocus={(e) => { e.currentTarget.style.borderColor = COLORS.gold; }}
-              onBlur={(e) => { if (!recipientName) e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)"; }}
+              onFocus={(e) => { e.currentTarget.style.borderColor = COLORS.gold; e.currentTarget.style.boxShadow = `0 0 0 3px rgba(227, 182, 3, 0.15)`; }}
+              onBlur={(e) => { if (recipientName.length < 2) { e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)"; } e.currentTarget.style.boxShadow = "none"; }}
             />
           </div>
 
@@ -161,8 +161,8 @@ export default function StepPersonalize({
                   onMessageChange(e.target.value);
                 }
               }}
-              placeholder="Schrijf een leuk berichtje..."
-              rows={mobile ? 3 : 5}
+              placeholder="Typ hier jouw persoonlijke tekst..."
+              rows={mobile ? 3 : 4}
               style={{
                 width: "100%",
                 padding: mobile ? "12px 16px" : "14px 20px",
@@ -170,21 +170,62 @@ export default function StepPersonalize({
                 border: `2px solid ${message ? COLORS.gold : "rgba(255,255,255,0.15)"}`,
                 outline: "none",
                 fontFamily: "'Nunito', sans-serif",
-                fontSize: mobile ? 14 : 15,
+                fontSize: 16,
                 fontWeight: 600,
                 color: "white",
-                background: "rgba(255,255,255,0.06)",
+                background: "rgba(255,255,255,0.08)",
                 resize: "none",
                 transition: "border-color 0.3s",
                 boxSizing: "border-box",
               }}
-              onFocus={(e) => { e.currentTarget.style.borderColor = COLORS.gold; }}
-              onBlur={(e) => { if (!message) e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)"; }}
+              onFocus={(e) => { e.currentTarget.style.borderColor = COLORS.gold; e.currentTarget.style.boxShadow = `0 0 0 3px rgba(227, 182, 3, 0.15)`; }}
+              onBlur={(e) => { if (!message) { e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)"; } e.currentTarget.style.boxShadow = "none"; }}
             />
           </div>
+
+          {/* Suggested messages */}
+          {suggestions.length > 0 && (
+            <div ref={(el) => { fieldsRef.current[2] = el; }} style={{ marginTop: 12 }}>
+              <div
+                style={{
+                  fontFamily: "'Nunito', sans-serif",
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: "rgba(255,255,255,0.35)",
+                  marginBottom: 8,
+                  paddingLeft: 4,
+                }}
+              >
+                Of kies een suggestie:
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {suggestions.map((suggestion, i) => (
+                  <button
+                    key={i}
+                    onClick={() => onMessageChange(suggestion)}
+                    style={{
+                      background: message === suggestion ? `rgba(227, 182, 3, 0.15)` : "rgba(255,255,255,0.06)",
+                      border: message === suggestion ? `1px solid ${COLORS.gold}` : "1px solid rgba(255,255,255,0.12)",
+                      borderRadius: 100,
+                      padding: "6px 14px",
+                      fontFamily: "'Nunito', sans-serif",
+                      fontSize: mobile ? 12 : 13,
+                      fontWeight: 600,
+                      color: message === suggestion ? COLORS.gold : "rgba(255,255,255,0.6)",
+                      cursor: "pointer",
+                      transition: "all 0.2s",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Right: Live WhatsApp chat in phone mockup — same style as homepage */}
+        {/* Right: Live Boksie preview in phone mockup */}
         <div
           ref={previewRef}
           style={{
@@ -198,127 +239,108 @@ export default function StepPersonalize({
           }}
         >
           <PhoneMockup mobile={mobile}>
-            <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#0b141a" }}>
-            {/* Header */}
             <div
               style={{
-                background: "#1f2c34",
-                padding: `${mobile ? 8 : 10}px ${mobile ? 8 : 10}px`,
-                paddingTop: mobile ? 24 : 30,
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-              }}
-            >
-              <span style={{ color: "#00a884", fontSize: 12 }}>‹</span>
-              <div
-                style={{
-                  width: mobile ? 22 : 28,
-                  height: mobile ? 22 : 28,
-                  borderRadius: 14,
-                  background: COLORS.purpleMid,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: mobile ? 10 : 12,
-                  color: "white",
-                  fontWeight: 700,
-                }}
-              >
-                {displayInitial}
-              </div>
-              <div>
-                <div style={{ color: "white", fontSize: mobile ? 10 : 12, fontWeight: 500 }}>{displayName} {occasionEmoji || ""}</div>
-                <div style={{ color: "rgba(255,255,255,0.35)", fontSize: 8 }}>online</div>
-              </div>
-            </div>
-            {/* Messages */}
-            <div
-              style={{
-                flex: 1,
-                padding: `${mobile ? 6 : 10}px ${mobile ? 6 : 8}px`,
+                width: "100%",
+                height: "100%",
                 display: "flex",
                 flexDirection: "column",
-                gap: 2,
-                minHeight: mobile ? 180 : 240,
+                background: `linear-gradient(180deg, ${themeColor} 0%, ${COLORS.purpleDeep} 100%)`,
+                position: "relative",
+                overflow: "hidden",
               }}
             >
-              {chatMessages.map((msg, i) => (
+              {/* Sparkle dots */}
+              {[0, 1, 2, 3, 4].map((j) => (
                 <div
-                  key={i}
+                  key={j}
                   style={{
-                    alignSelf: msg.from === "me" ? "flex-end" : "flex-start",
-                    background: msg.from === "me" ? "#005c4b" : "#1f2c34",
+                    position: "absolute",
+                    left: `${15 + j * 18}%`,
+                    top: `${10 + (j % 3) * 25}%`,
+                    width: 3,
+                    height: 3,
+                    background: COLORS.gold,
+                    borderRadius: "50%",
+                    opacity: 0.3,
+                  }}
+                />
+              ))}
+
+              {/* Content */}
+              <div
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: mobile ? "30px 16px 20px" : "40px 20px 24px",
+                  textAlign: "center",
+                }}
+              >
+                {/* Emoji */}
+                <div style={{ fontSize: mobile ? 36 : 44, marginBottom: 12 }}>
+                  {occasionEmoji || "🎁"}
+                </div>
+
+                {/* LIEVE [naam] */}
+                <div
+                  style={{
+                    fontFamily: "'Fredoka', sans-serif",
+                    fontSize: mobile ? 16 : 20,
+                    fontWeight: 700,
                     color: "white",
-                    padding: msg.link ? "4px 4px" : `4px ${mobile ? 7 : 9}px`,
-                    borderRadius: 7,
-                    maxWidth: "84%",
-                    fontSize: fs,
-                    lineHeight: 1.35,
+                    textTransform: "uppercase",
+                    marginBottom: 12,
+                    opacity: recipientName ? 1 : 0.4,
                   }}
                 >
-                  {msg.link ? (
-                    <>
-                      <div style={{ background: "rgba(0,0,0,0.25)", borderRadius: 5, overflow: "hidden" }}>
-                        <div
-                          style={{
-                            background: GRADIENTS.purpleOnly,
-                            padding: `${mobile ? 8 : 12}px ${mobile ? 8 : 10}px`,
-                            textAlign: "center",
-                            position: "relative",
-                            overflow: "hidden",
-                          }}
-                        >
-                          {[0, 1, 2].map((j) => (
-                            <div key={j} style={{ position: "absolute", left: `${20 + j * 25}%`, top: `${15 + j * 20}%`, width: 2, height: 2, background: COLORS.gold, borderRadius: "50%", opacity: 0.4 }} />
-                          ))}
-                          <div style={{ fontSize: mobile ? 18 : 24, marginBottom: 2 }}>🎁</div>
-                          <div style={{ fontSize: mobile ? 9 : 11, fontWeight: 700, color: "white" }}>
-                            Boksie {recipientName ? `voor ${recipientName}` : "cadeau"}
-                          </div>
-                          <div
-                            style={{
-                              background: COLORS.gold,
-                              color: COLORS.dark,
-                              fontSize: mobile ? 7 : 8,
-                              fontWeight: 700,
-                              padding: "2px 8px",
-                              display: "inline-block",
-                              marginTop: 4,
-                              fontFamily: "'Fredoka', sans-serif",
-                              textTransform: "uppercase",
-                            }}
-                          >
-                            OPEN BOKSIE
-                          </div>
-                        </div>
-                        <div style={{ padding: "4px 8px" }}>
-                          <div style={{ fontSize: mobile ? 8 : 10, color: COLORS.gold, fontWeight: 600 }}>boksie.nl</div>
-                          <div style={{ fontSize: mobile ? 8 : 10, color: "rgba(255,255,255,0.5)", marginTop: 1 }}>
-                            Kies jouw cadeau{amount ? ` t.w.v. €${amount}` : ""}
-                          </div>
-                        </div>
-                      </div>
-                      {/* Name + personal message below the link preview */}
-                      <div style={{ padding: `3px ${mobile ? 4 : 6}px`, fontSize: fs, lineHeight: 1.4, color: "white" }}>
-                        <div style={{ opacity: recipientName ? 1 : 0.35 }}>
-                          Hey {recipientName || "..."}! 🎉
-                        </div>
-                        <div style={{ opacity: message ? 1 : 0.35, marginTop: 1 }}>
-                          {message || "Jouw bericht komt hier..."}
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    msg.text
-                  )}
-                  <div style={{ fontSize: 7, color: "rgba(255,255,255,0.3)", textAlign: "right", marginTop: 1 }}>
-                    {msg.from === "me" ? "09:42 ✓✓" : "09:43"}
+                  LIEVE {displayName}
+                </div>
+
+                {/* Message */}
+                <div
+                  style={{
+                    background: "rgba(255,255,255,0.12)",
+                    borderRadius: 12,
+                    padding: mobile ? "12px 14px" : "16px 18px",
+                    maxWidth: "90%",
+                    marginBottom: 16,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "'Nunito', sans-serif",
+                      fontSize: mobile ? 11 : 13,
+                      fontWeight: 600,
+                      color: "white",
+                      lineHeight: 1.5,
+                      opacity: message ? 1 : 0.35,
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    {message || "Jouw bericht komt hier..."}
                   </div>
                 </div>
-              ))}
+
+                {/* CTA button */}
+                <div
+                  style={{
+                    background: COLORS.gold,
+                    color: COLORS.dark,
+                    fontFamily: "'Fredoka', sans-serif",
+                    fontSize: mobile ? 10 : 12,
+                    fontWeight: 700,
+                    padding: "8px 20px",
+                    borderRadius: 8,
+                    textTransform: "uppercase",
+                  }}
+                >
+                  KIES JE CADEAU
+                </div>
+              </div>
             </div>
-          </div>
           </PhoneMockup>
         </div>
       </div>

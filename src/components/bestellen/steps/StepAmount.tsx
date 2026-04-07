@@ -1,24 +1,24 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect } from "react";
 import { gsap } from "gsap";
-import { AMOUNTS, COLORS, GRADIENTS } from "@/lib/constants";
+import { AMOUNTS, COLORS, GRADIENTS, PRODUCTS_BY_TIER } from "@/lib/constants";
 import { WIZARD_EASINGS, WIZARD_DURATIONS } from "@/lib/animations";
+import ProductCarousel from "../ProductCarousel";
 
 interface StepAmountProps {
   selected: number | null;
+  recipientName: string;
   onSelect: (amount: number) => void;
   mobile: boolean;
 }
 
-export default function StepAmount({ selected, onSelect, mobile }: StepAmountProps) {
+export default function StepAmount({ selected, recipientName, onSelect, mobile }: StepAmountProps) {
   const tilesRef = useRef<(HTMLDivElement | null)[]>([]);
-  const customRef = useRef<HTMLDivElement | null>(null);
-  const [customValue, setCustomValue] = useState("");
-  const isCustom = selected !== null && !AMOUNTS.includes(selected as typeof AMOUNTS[number]);
+  const previewRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const tiles = [...tilesRef.current.filter(Boolean), customRef.current].filter(Boolean);
+    const tiles = tilesRef.current.filter(Boolean);
     gsap.fromTo(
       tiles,
       { scale: 0.7, opacity: 0 },
@@ -33,9 +33,19 @@ export default function StepAmount({ selected, onSelect, mobile }: StepAmountPro
     );
   }, []);
 
+  // Animate product preview when amount changes
+  useEffect(() => {
+    if (selected && previewRef.current) {
+      gsap.fromTo(
+        previewRef.current,
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.4, ease: WIZARD_EASINGS.stepEnter }
+      );
+    }
+  }, [selected]);
+
   const handlePreset = (amount: number, index: number) => {
     onSelect(amount);
-    setCustomValue("");
     const tile = tilesRef.current[index];
     if (tile) {
       gsap.fromTo(
@@ -46,64 +56,56 @@ export default function StepAmount({ selected, onSelect, mobile }: StepAmountPro
     }
   };
 
-  const handleCustom = (val: string) => {
-    const cleaned = val.replace(/[^0-9]/g, "");
-    setCustomValue(cleaned);
-    const num = parseInt(cleaned, 10);
-    if (num >= 5 && num <= 500) {
-      onSelect(num);
-    }
-  };
+  const products = selected ? PRODUCTS_BY_TIER[selected] || [] : [];
+  const displayName = recipientName || "de ontvanger";
 
   return (
     <div>
-      <h2
-        style={{
-          fontFamily: "'Fredoka', sans-serif",
-          fontSize: mobile ? 22 : 28,
-          fontWeight: 800,
-          color: "white",
-          textAlign: "center",
-          marginBottom: 8,
-        }}
-      >
-        Kies een bedrag
-      </h2>
+      {/* Header */}
+      <div style={{ textAlign: "center", marginBottom: mobile ? 8 : 12 }}>
+        <div style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700, color: "white", textTransform: "uppercase" }}>
+          <span style={{ display: "block", fontSize: mobile ? 32 : 48, lineHeight: 1 }}>KIES</span>
+          <span style={{ display: "block", fontSize: mobile ? 16 : 22, fontWeight: 600, marginTop: 2, color: "rgba(255,255,255,0.6)" }}>HET BEDRAG</span>
+        </div>
+      </div>
+
+      {/* Subtitle */}
       <p
         style={{
           fontFamily: "'Nunito', sans-serif",
-          fontSize: mobile ? 14 : 15,
-          color: "rgba(255,255,255,0.6)",
+          fontSize: mobile ? 13 : 15,
+          color: "rgba(255,255,255,0.5)",
           textAlign: "center",
-          marginBottom: mobile ? 24 : 32,
+          marginBottom: mobile ? 20 : 28,
         }}
       >
-        Hoeveel wil je uitgeven?
+        Waarvoor {displayName} iets uit mag zoeken in de Boksie-shop!
       </p>
 
+      {/* Amount grid: 2x3 */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: mobile ? 12 : 16,
-          maxWidth: 360,
+          gridTemplateColumns: mobile ? "1fr 1fr 1fr" : "1fr 1fr 1fr",
+          gap: mobile ? 10 : 14,
+          maxWidth: 420,
           margin: "0 auto",
         }}
       >
         {AMOUNTS.map((amount, i) => {
-          const isSelected = selected === amount && !isCustom;
+          const isSelected = selected === amount;
           return (
             <div
               key={amount}
               ref={(el) => { tilesRef.current[i] = el; }}
               onClick={() => handlePreset(amount, i)}
               style={{
-                background: isSelected ? GRADIENTS.goldBtn : "rgba(255,255,255,0.06)",
-                borderRadius: 16,
-                padding: mobile ? "20px 12px" : "24px 16px",
+                background: isSelected ? GRADIENTS.goldBtn : "rgba(255,255,255,0.08)",
+                borderRadius: 14,
+                padding: mobile ? "16px 8px" : "20px 12px",
                 cursor: "pointer",
                 textAlign: "center",
-                border: isSelected ? `2px solid ${COLORS.gold}` : "2px solid rgba(255,255,255,0.1)",
+                border: isSelected ? `2px solid ${COLORS.gold}` : "2px solid rgba(255,255,255,0.08)",
                 boxShadow: isSelected
                   ? `0 8px 24px rgba(227, 182, 3, 0.3)`
                   : "0 2px 8px rgba(0,0,0,0.1)",
@@ -113,7 +115,7 @@ export default function StepAmount({ selected, onSelect, mobile }: StepAmountPro
               <div
                 style={{
                   fontFamily: "'Fredoka', sans-serif",
-                  fontSize: mobile ? 24 : 30,
+                  fontSize: mobile ? 22 : 28,
                   fontWeight: 800,
                   color: isSelected ? COLORS.dark : "white",
                 }}
@@ -125,68 +127,24 @@ export default function StepAmount({ selected, onSelect, mobile }: StepAmountPro
         })}
       </div>
 
-      {/* Custom amount */}
-      <div
-        ref={customRef}
-        style={{
-          maxWidth: 360,
-          margin: "16px auto 0",
-        }}
-      >
-        <div
-          style={{
-            background: isCustom ? `rgba(227, 182, 3, 0.1)` : "rgba(255,255,255,0.06)",
-            borderRadius: 100,
-            border: isCustom ? `2px solid ${COLORS.gold}` : "2px solid rgba(255,255,255,0.1)",
-            padding: "4px 4px 4px 20px",
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            transition: "all 0.25s",
-          }}
-        >
-          <span
+      {/* Product preview */}
+      {selected && products.length > 0 && (
+        <div ref={previewRef} style={{ marginTop: mobile ? 24 : 32 }}>
+          <p
             style={{
               fontFamily: "'Nunito', sans-serif",
-              fontSize: 14,
-              color: "rgba(255,255,255,0.5)",
-              fontWeight: 600,
-              whiteSpace: "nowrap",
+              fontSize: mobile ? 13 : 14,
+              fontWeight: 700,
+              color: "rgba(255,255,255,0.6)",
+              textAlign: "center",
+              marginBottom: mobile ? 12 : 16,
             }}
           >
-            Of kies zelf: €
-          </span>
-          <input
-            type="text"
-            inputMode="numeric"
-            value={customValue}
-            onChange={(e) => handleCustom(e.target.value)}
-            placeholder="..."
-            style={{
-              flex: 1,
-              border: "none",
-              outline: "none",
-              background: "transparent",
-              fontFamily: "'Fredoka', sans-serif",
-              fontSize: 18,
-              fontWeight: 800,
-              color: "white",
-              minWidth: 0,
-            }}
-          />
+            Bij €{selected} kan {displayName} kiezen uit {products.length} cadeaus
+          </p>
+          <ProductCarousel products={products} mobile={mobile} />
         </div>
-        <p
-          style={{
-            fontFamily: "'Nunito', sans-serif",
-            fontSize: 11,
-            color: "rgba(255,255,255,0.4)",
-            textAlign: "center",
-            marginTop: 8,
-          }}
-        >
-          Min. €5 — Max. €500
-        </p>
-      </div>
+      )}
     </div>
   );
 }

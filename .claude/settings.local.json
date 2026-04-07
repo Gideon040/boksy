@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /d/boksie -type f -name *.tsx -path *bestellen*)",
+      "Bash(find /d/boksie -type f -name *.ts -path *order* -o -name *.ts -path *payment*)"
+    ]
+  }
+}

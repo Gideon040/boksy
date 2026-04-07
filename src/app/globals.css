@@ -24,6 +24,30 @@ body {
   animation: marquee 20s linear infinite;
 }
 
+/* ── Product marquee ── */
+@keyframes productMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes productMarqueeReverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.product-marquee-row {
+  display: flex;
+  gap: 14px;
+  animation: productMarquee 35s linear infinite;
+}
+.product-marquee-row-reverse {
+  display: flex;
+  gap: 14px;
+  animation: productMarqueeReverse 40s linear infinite;
+}
+.product-marquee-row:hover,
+.product-marquee-row-reverse:hover {
+  animation-play-state: paused;
+}
+
 /* ── Pulse ── */
 @keyframes pulse {
   0%, 100% { opacity: 0.4; }

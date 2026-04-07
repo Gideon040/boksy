@@ -3,7 +3,7 @@
 import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Gift, Target, CurrencyEur, Sparkle, Lock, WhatsappLogo, ChatCircleDots, EnvelopeSimple, LinkSimple, ShoppingBag } from "@phosphor-icons/react";
-import { COLORS, GRADIENTS, OCCASIONS, STEPS, NUM_SECTIONS } from "@/lib/constants";
+import { COLORS, GRADIENTS, OCCASIONS, STEPS, NUM_SECTIONS, CAROUSEL_PRODUCTS } from "@/lib/constants";
 import CurveArrow from "@/components/ui/CurveArrow";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useScrollSections } from "@/hooks/useScrollSections";
@@ -92,7 +92,7 @@ export default function BoksieLanding() {
     >
       {/* ═══ NAV + TICKER ═══ */}
       <Navbar mobile={mobile} activeSection={activeSection} navSolid={navSolid} />
-      <TickerBar mobile={mobile} visible={activeSection < 5} />
+      <TickerBar mobile={mobile} visible={activeSection < 7} />
 
       {/* ═══ S0: HERO ═══ */}
       <HeroSection mobile={mobile} vh={vh} containerRef={containerRef} />
@@ -296,7 +296,7 @@ export default function BoksieLanding() {
             </div>
             <div style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 900, color: "white", lineHeight: 1.15, marginBottom: 6, textTransform: "uppercase" }}>
               <span style={{ display: "block", fontSize: 28 }}>STEL JE</span>
-              <span style={{ display: "block", fontSize: 18 }}>BOKSIE SAMEN</span>
+              <span style={{ display: "block", fontSize: 18 }}>BOKSY SAMEN</span>
             </div>
             <div style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", lineHeight: 1.5 }}>
               Kies een gelegenheid, bepaal het bedrag en reken veilig af met iDEAL.
@@ -339,7 +339,7 @@ export default function BoksieLanding() {
             </div>
             <div style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 900, color: "white", lineHeight: 1.15, marginBottom: 14, textTransform: "uppercase" }}>
               <span style={{ display: "block", fontSize: "clamp(30px, 4vw, 48px)" }}>STEL JE</span>
-              <span style={{ display: "block", fontSize: "clamp(20px, 2.5vw, 30px)" }}>BOKSIE SAMEN</span>
+              <span style={{ display: "block", fontSize: "clamp(20px, 2.5vw, 30px)" }}>BOKSY SAMEN</span>
             </div>
             <div style={{ fontSize: 15, color: "rgba(255,255,255,0.6)", lineHeight: 1.6, marginBottom: 16 }}>
               Kies een gelegenheid, bepaal het bedrag en voeg een persoonlijk berichtje toe. Reken veilig af met
@@ -696,7 +696,7 @@ export default function BoksieLanding() {
           </div>
         </div>
 
-        {/* S5: Occasions */}
+        {/* S5: Product Carousel — "Wat kan je kiezen?" */}
         <div
           className="section-text"
           style={{
@@ -705,6 +705,270 @@ export default function BoksieLanding() {
             width: "100%",
             transform: activeSection === 5 ? "translateY(-50%)" : "translateY(calc(-50% + 40px))",
             opacity: activeSection === 5 ? 1 : 0,
+            pointerEvents: "none",
+            textAlign: "center",
+            padding: 0,
+          }}
+        >
+          <div
+            style={{
+              background: COLORS.gold,
+              color: COLORS.dark,
+              padding: "4px 14px",
+              fontSize: mobile ? 10 : 11,
+              fontWeight: 800,
+              fontFamily: "'Fredoka', sans-serif",
+              textTransform: "uppercase",
+              display: "inline-block",
+              transform: "rotate(-1deg)",
+              boxShadow: "2px 2px 0px rgba(0,0,0,0.15)",
+              marginBottom: 10,
+            }}
+          >
+            WAT KAN JE KIEZEN?
+          </div>
+          <div style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 900, color: "white", lineHeight: 1.15, marginBottom: mobile ? 16 : 24, textTransform: "uppercase" }}>
+            <span style={{ display: "block", fontSize: mobile ? 30 : "clamp(32px, 5vw, 52px)" }}>DE LEUKSTE</span>
+            <span style={{ display: "block", fontSize: mobile ? 20 : "clamp(22px, 3vw, 34px)" }}>
+              <span style={{ color: COLORS.gold }}>CADEAUS</span>
+            </span>
+          </div>
+
+          {/* Marquee row 1 — scrollt naar links */}
+          <div style={{ overflow: "hidden", width: "100vw", marginLeft: "calc(-50vw + 50%)", marginBottom: mobile ? 10 : 14 }}>
+            <div className="product-marquee-row">
+              {[...CAROUSEL_PRODUCTS.slice(0, 8), ...CAROUSEL_PRODUCTS.slice(0, 8)].map((product, i) => (
+                <div
+                  key={`r1-${i}`}
+                  style={{
+                    flexShrink: 0,
+                    width: mobile ? 110 : 150,
+                    background: "rgba(255,255,255,0.08)",
+                    borderRadius: 14,
+                    overflow: "hidden",
+                    border: "1px solid rgba(255,255,255,0.08)",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "100%",
+                      height: mobile ? 60 : 80,
+                      background: "rgba(255,255,255,0.04)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: mobile ? 24 : 30,
+                    }}
+                  >
+                    🎁
+                  </div>
+                  <div style={{ padding: mobile ? "6px 8px" : "8px 10px" }}>
+                    <div style={{ fontFamily: "'Nunito', sans-serif", fontSize: mobile ? 10 : 12, fontWeight: 700, color: "white", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {product.name}
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 3 }}>
+                      <span style={{ fontFamily: "'Fredoka', sans-serif", fontSize: mobile ? 11 : 12, fontWeight: 700, color: COLORS.gold }}>{product.price}</span>
+                      <span style={{ fontFamily: "'Nunito', sans-serif", fontSize: 8, fontWeight: 700, color: "rgba(255,255,255,0.35)", background: "rgba(255,255,255,0.06)", borderRadius: 3, padding: "1px 5px", textTransform: "uppercase" }}>{product.category}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Marquee row 2 — scrollt naar rechts */}
+          <div style={{ overflow: "hidden", width: "100vw", marginLeft: "calc(-50vw + 50%)" }}>
+            <div className="product-marquee-row-reverse">
+              {[...CAROUSEL_PRODUCTS.slice(8), ...CAROUSEL_PRODUCTS.slice(8)].map((product, i) => (
+                <div
+                  key={`r2-${i}`}
+                  style={{
+                    flexShrink: 0,
+                    width: mobile ? 110 : 150,
+                    background: "rgba(255,255,255,0.08)",
+                    borderRadius: 14,
+                    overflow: "hidden",
+                    border: "1px solid rgba(255,255,255,0.08)",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "100%",
+                      height: mobile ? 60 : 80,
+                      background: "rgba(255,255,255,0.04)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: mobile ? 24 : 30,
+                    }}
+                  >
+                    🎁
+                  </div>
+                  <div style={{ padding: mobile ? "6px 8px" : "8px 10px" }}>
+                    <div style={{ fontFamily: "'Nunito', sans-serif", fontSize: mobile ? 10 : 12, fontWeight: 700, color: "white", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {product.name}
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 3 }}>
+                      <span style={{ fontFamily: "'Fredoka', sans-serif", fontSize: mobile ? 11 : 12, fontWeight: 700, color: COLORS.gold }}>{product.price}</span>
+                      <span style={{ fontFamily: "'Nunito', sans-serif", fontSize: 8, fontWeight: 700, color: "rgba(255,255,255,0.35)", background: "rgba(255,255,255,0.06)", borderRadius: 3, padding: "1px 5px", textTransform: "uppercase" }}>{product.category}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ fontSize: mobile ? 11 : 13, color: "rgba(255,255,255,0.4)", marginTop: mobile ? 14 : 20 }}>
+            Altijd de leukste merken. Altijd gratis verzending.
+          </div>
+        </div>
+
+        {/* S6: Het ontvangen is een unieke ervaring */}
+        <div
+          className="section-text"
+          style={{
+            position: "absolute",
+            top: "50%",
+            width: "100%",
+            transform: activeSection === 6 ? "translateY(-50%)" : "translateY(calc(-50% + 40px))",
+            opacity: activeSection === 6 ? 1 : 0,
+            pointerEvents: "none",
+            textAlign: "center",
+            padding: mobile ? "0 20px" : "0 40px",
+          }}
+        >
+          <div
+            style={{
+              background: COLORS.gold,
+              color: COLORS.dark,
+              padding: "4px 14px",
+              fontSize: mobile ? 10 : 11,
+              fontWeight: 800,
+              fontFamily: "'Fredoka', sans-serif",
+              textTransform: "uppercase",
+              display: "inline-block",
+              transform: "rotate(1deg)",
+              boxShadow: "2px 2px 0px rgba(0,0,0,0.15)",
+              marginBottom: 10,
+            }}
+          >
+            VOOR DE ONTVANGER
+          </div>
+          <div style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 900, color: "white", lineHeight: 1.15, marginBottom: mobile ? 24 : 36, textTransform: "uppercase" }}>
+            <span style={{ display: "block", fontSize: mobile ? 26 : "clamp(28px, 4vw, 44px)" }}>HET ONTVANGEN IS</span>
+            <span style={{ display: "block", fontSize: mobile ? 26 : "clamp(28px, 4vw, 44px)" }}>
+              EEN <span style={{ background: GRADIENTS.goldBtn, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>UNIEKE ERVARING</span>
+            </span>
+          </div>
+
+          {/* 3 stappen */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: mobile ? "column" : "row",
+              gap: mobile ? 16 : 24,
+              justifyContent: "center",
+              alignItems: mobile ? "center" : "flex-start",
+              maxWidth: 700,
+              margin: "0 auto",
+            }}
+          >
+            {[
+              { num: "1", emoji: "📱", title: "Open de link", desc: "Via WhatsApp ontvang je een persoonlijke Boksy" },
+              { num: "2", emoji: "🎁", title: "Kies je cadeau", desc: "Uit een curated selectie met de leukste merken" },
+              { num: "3", emoji: "📦", title: "Ontvang thuis", desc: "Gratis bezorgd, mooi verpakt" },
+            ].map((step, i) => (
+              <div
+                key={i}
+                style={{
+                  display: "flex",
+                  flexDirection: mobile ? "row" : "column",
+                  alignItems: mobile ? "center" : "center",
+                  gap: mobile ? 14 : 10,
+                  flex: 1,
+                  opacity: activeSection === 6 ? 1 : 0,
+                  transform: activeSection === 6 ? "translateY(0)" : "translateY(20px)",
+                  transition: `all 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${0.15 + i * 0.12}s`,
+                  textAlign: mobile ? "left" : "center",
+                }}
+              >
+                {/* Number + emoji */}
+                <div style={{ position: "relative", flexShrink: 0 }}>
+                  <div
+                    style={{
+                      width: mobile ? 52 : 64,
+                      height: mobile ? 52 : 64,
+                      borderRadius: 16,
+                      background: "rgba(255,255,255,0.06)",
+                      border: "1px solid rgba(255,255,255,0.1)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: mobile ? 26 : 32,
+                    }}
+                  >
+                    {step.emoji}
+                  </div>
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: -6,
+                      right: -6,
+                      width: 20,
+                      height: 20,
+                      borderRadius: "50%",
+                      background: COLORS.gold,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontFamily: "'Fredoka', sans-serif",
+                      fontSize: 11,
+                      fontWeight: 800,
+                      color: COLORS.dark,
+                    }}
+                  >
+                    {step.num}
+                  </div>
+                </div>
+                {/* Text */}
+                <div>
+                  <div
+                    style={{
+                      fontFamily: "'Fredoka', sans-serif",
+                      fontSize: mobile ? 15 : 16,
+                      fontWeight: 700,
+                      color: "white",
+                      marginBottom: 4,
+                    }}
+                  >
+                    {step.title}
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "'Nunito', sans-serif",
+                      fontSize: mobile ? 12 : 13,
+                      color: "rgba(255,255,255,0.5)",
+                      lineHeight: 1.4,
+                      maxWidth: mobile ? 220 : 180,
+                    }}
+                  >
+                    {step.desc}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* S7: Occasions */}
+        <div
+          className="section-text"
+          style={{
+            position: "absolute",
+            top: "50%",
+            width: "100%",
+            transform: activeSection === 7 ? "translateY(-50%)" : "translateY(calc(-50% + 40px))",
+            opacity: activeSection === 7 ? 1 : 0,
             pointerEvents: "none",
             textAlign: "center",
             padding: mobile ? "0 10px" : 0,
@@ -728,19 +992,19 @@ export default function BoksieLanding() {
             VOOR ELKE GELEGENHEID
           </div>
           <div style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 900, color: "white", lineHeight: 1.15, marginBottom: mobile ? 18 : 30, textTransform: "uppercase" }}>
-            <span style={{ display: "block", fontSize: mobile ? 30 : "clamp(32px, 5vw, 52px)" }}>EEN BOKSIE</span>
+            <span style={{ display: "block", fontSize: mobile ? 30 : "clamp(32px, 5vw, 52px)" }}>EEN BOKSY</span>
             <span style={{ display: "block", fontSize: mobile ? 20 : "clamp(22px, 3vw, 34px)" }}>
               VOOR <span style={{ color: COLORS.gold }}>ELK MOMENT</span>
             </span>
           </div>
           <div style={{ display: "flex", justifyContent: "center", gap: mobile ? 8 : 14, flexWrap: "wrap", padding: mobile ? "0 4px" : "0 20px" }}>
             {OCCASIONS.map((occ, i) => (
-              <OccasionCard key={i} occasion={occ} index={i} visible={activeSection === 5} mobile={mobile} />
+              <OccasionCard key={i} occasion={occ} index={i} visible={activeSection === 7} mobile={mobile} />
             ))}
           </div>
         </div>
 
-        {/* S6: Final CTA */}
+        {/* S8: Final CTA */}
         <div
           className="section-text"
           style={{
@@ -748,8 +1012,8 @@ export default function BoksieLanding() {
             top: "50%",
             width: "100%",
             textAlign: "center",
-            transform: activeSection === 6 ? "translateY(-50%)" : "translateY(calc(-50% + 40px))",
-            opacity: activeSection === 6 ? 1 : 0,
+            transform: activeSection === 8 ? "translateY(-50%)" : "translateY(calc(-50% + 40px))",
+            opacity: activeSection === 8 ? 1 : 0,
             pointerEvents: "none",
             padding: mobile ? "0 20px" : "0 20px",
           }}
@@ -772,10 +1036,10 @@ export default function BoksieLanding() {
             </span>
           </div>
           <div style={{ fontSize: mobile ? 14 : 16, color: "rgba(255,255,255,0.5)", maxWidth: mobile ? 300 : 420, margin: `0 auto ${mobile ? 20 : 28}px` }}>
-            Verjaardag vergeten? Bedankje sturen? Gewoon omdat het kan? Boksie regelt het in seconden.
+            Verjaardag vergeten? Bedankje sturen? Gewoon omdat het kan? Boksy regelt het in seconden.
           </div>
           <Link href="/bestellen" className="cta-gold" style={{ padding: mobile ? "14px 32px" : "16px 40px", fontSize: mobile ? 15 : 17, textDecoration: "none", pointerEvents: "auto" }}>
-            Stuur een Boksie
+            Stuur een Boksy
           </Link>
           <div style={{ marginTop: mobile ? 10 : 14, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: mobile ? 8 : 16, fontSize: mobile ? 11 : 12, color: "rgba(255,255,255,0.35)" }}>
             <span>Vanaf €10</span>

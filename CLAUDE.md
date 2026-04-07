@@ -1,7 +1,7 @@
-# CLAUDE.md — Boksie Project
+# CLAUDE.md — Boksy Project
 
 ## Project Overview
-Boksie is een digitaal cadeauplatform waarmee je iemand een cadeau kunt sturen via WhatsApp. De ontvanger kiest zelf een cadeau uit een curated selectie. De primaire use case is "verjaardag vergeten" maar het werkt voor elke gelegenheid.
+Boksy (voorheen Boksie) is een digitaal cadeauplatform waarmee je iemand een cadeau kunt sturen via WhatsApp. De ontvanger kiest zelf een cadeau uit een curated selectie. De primaire use case is "verjaardag vergeten" maar het werkt voor elke gelegenheid.
 
 **Website:** boksie.nl (nog niet live)
 **GitHub:** github.com/Gideon040/boksy
@@ -86,20 +86,22 @@ goldBtn:    linear-gradient(135deg, #E3B603 0%, #F5D547 100%)              — b
 | S5 | 0 | -40 | 0.5 | 0° | 0 |
 | S6 | 0 | -40 | 0.5 | 0° | 0 |
 
-## Bestelflow (`/bestellen`) — 3 stappen
-1. **Kies** — Gelegenheid (tape labels, afwisselend schuin) + bedrag (4-kolom grid) op één scherm
-2. **Persoonlijk** — Naam + bericht invoer links, live WhatsApp preview in PhoneMockup rechts (desktop) / onder (mobiel). Chat toont naam + bericht + Boksie link preview live mee-updatend
-3. **Betalen** — Samenvatting card + iDEAL selectie + nep-betaling (1.5s delay → success)
+## Bestelflow (`/bestellen`) — 5 stappen (Gever-flow)
+1. **Kies** — 7 thema-kaarten (verjaardag, sorry, geslaagd, valentijn, bedankt, kerst, zomaar) met emoji, subtekst en thema-kleur. Grid: 3 kolommen desktop, 2 mobiel.
+2. **Bedrag** — 6 bedragen (€10, €20, €25, €35, €50, €75) in 2x3 grid + ProductCarousel met placeholder producten per bedrag-tier.
+3. **Persoonlijk** — Naam + bericht (max 250 chars) + voorgestelde berichten chips (per thema). Live telefoon-preview met BoksiePreview (thema-achtergrond, "LIEVE [naam]", bericht).
+4. **Betalen** — Samenvatting card met "Wijzigen" links per item. Upsell toggles (kaartje +€2,95, ballon +€4,95, handgeschreven +€3,95). Email veld (verplicht). Totaal + iDEAL afrekenen (nep-betaling 1.5s delay).
+5. **Klaar!** — "YES!" heading (goud), confetti burst, telefoon-preview, WhatsApp share deeplink, kopieer-link button, bevestiging email tekst.
 
-Achtergrond: paarse gradient + SparkleOverlay. GSAP animaties voor stap-transities.
+Achtergrond: paarse gradient + SparkleOverlay. GSAP animaties voor stap-transities. Nav-buttons alleen op stap 1-3; stap 4 heeft eigen afrekenen-button; stap 5 heeft geen nav.
 
 ## TODO — Prioriteit hoog
 
 ### 1. GSAP + ScrollTrigger migratie (homepage)
 Vervang scroll-snap door GSAP ScrollTrigger met `scrub: true` voor smooth animaties.
 
-### 2. Sticky bottom pricing (bestelflow stap 1, mobiel)
-Bedrag-selectie + CTA button sticky aan onderkant viewport op mobiel. Nog niet geïmplementeerd.
+### 2. Sticky bottom nav (bestelflow, mobiel)
+Nav-buttons sticky aan onderkant viewport op mobiel.
 
 ### 3. Backend integratie
 - Mollie/Stripe voor iDEAL betalingen
@@ -151,13 +153,16 @@ src/
 │   ├── ui/
 │   │   └── CurveArrow.tsx      # Hand-drawn SVG pijlen (left/right/down)
 │   ├── bestellen/
-│   │   ├── OrderWizard.tsx     # 3-stappen wizard container
-│   │   ├── ProgressBar.tsx     # Visuele voortgangsindicator
-│   │   ├── WizardNav.tsx       # Terug/Volgende knoppen (full-width op mobile stap 1)
+│   │   ├── OrderWizard.tsx     # 5-stappen wizard container + state management
+│   │   ├── ProgressBar.tsx     # Visuele voortgangsindicator (5 stappen)
+│   │   ├── WizardNav.tsx       # Terug/Volgende knoppen (stap 1-3)
+│   │   ├── ProductCarousel.tsx # Horizontale product scroll (stap 2)
 │   │   └── steps/
-│   │       ├── StepChoose.tsx      # Stap 1: Gelegenheid (tape labels) + Bedrag (grid)
-│   │       ├── StepPersonalize.tsx # Stap 2: Naam + bericht + live WhatsApp PhoneMockup
-│   │       └── StepPayment.tsx     # Stap 3: Samenvatting + iDEAL + nep-betaling
+│   │       ├── StepOccasion.tsx    # Stap 1: 7 thema-kaarten met emoji/subtekst/kleur
+│   │       ├── StepAmount.tsx      # Stap 2: 6 bedragen + ProductCarousel
+│   │       ├── StepPersonalize.tsx # Stap 3: Naam + bericht + suggesties + BoksiePreview
+│   │       ├── StepPayment.tsx     # Stap 4: Samenvatting + upsells + email + iDEAL
+│   │       └── StepThanks.tsx      # Stap 5: YES! + confetti + WhatsApp share
 │   ├── phone/
 │   │   ├── PhoneMockup.tsx     # Grote telefoon mockup
 │   │   ├── MiniPhone.tsx       # Kleine telefoon (hero)
@@ -179,7 +184,7 @@ src/
 │   ├── useScrollSections.ts    # Scroll snap logica
 │   └── usePhoneAnimations.ts   # GSAP telefoon transities (flip, zoom, drop)
 └── lib/
-    ├── constants.ts            # COLORS, GRADIENTS, OCCASIONS, STEPS, WIZARD_STEPS, phone states
+    ├── constants.ts            # COLORS, GRADIENTS, THEMES, OCCASIONS, STEPS, WIZARD_STEPS, AMOUNTS, UPSELL_OPTIONS, SUGGESTED_MESSAGES, PRODUCTS_BY_TIER, phone states
     └── animations.ts           # GSAP timing/easing config
 ```
 

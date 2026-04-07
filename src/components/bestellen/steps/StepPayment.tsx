@@ -2,28 +2,30 @@
 
 import { useRef, useEffect, useState } from "react";
 import { gsap } from "gsap";
-import { COLORS, GRADIENTS } from "@/lib/constants";
+import { COLORS, GRADIENTS, UPSELL_OPTIONS } from "@/lib/constants";
 import { WIZARD_EASINGS, WIZARD_DURATIONS } from "@/lib/animations";
+import type { WizardData } from "../OrderWizard";
 
 interface StepPaymentProps {
-  occasion: string | null;
-  occasionEmoji: string | null;
-  amount: number | null;
-  recipientName: string;
+  data: WizardData;
+  totalAmount: number;
+  onUpdateData: (patch: Partial<WizardData>) => void;
+  onGoToStep: (step: number) => void;
+  onPay: () => void;
   mobile: boolean;
 }
 
-type PaymentState = "idle" | "loading" | "success";
+type PaymentState = "idle" | "loading";
 
 export default function StepPayment({
-  occasion,
-  occasionEmoji,
-  amount,
-  recipientName,
+  data,
+  totalAmount,
+  onUpdateData,
+  onGoToStep,
+  onPay,
   mobile,
 }: StepPaymentProps) {
   const contentRef = useRef<HTMLDivElement | null>(null);
-  const successRef = useRef<HTMLDivElement | null>(null);
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
 
   useEffect(() => {
@@ -44,391 +46,289 @@ export default function StepPayment({
     }
   }, []);
 
-  const handlePay = () => {
-    if (paymentState !== "idle") return;
-    setPaymentState("loading");
+  const toggleUpsell = (id: string) => {
+    const current = data.upsells;
+    const next = current.includes(id)
+      ? current.filter((u) => u !== id)
+      : [...current, id];
+    onUpdateData({ upsells: next });
+  };
 
+  const handlePay = () => {
+    if (paymentState !== "idle" || !data.email) return;
+    setPaymentState("loading");
+    // Mock payment delay
     setTimeout(() => {
-      setPaymentState("success");
-      // Animate success screen in
-      setTimeout(() => {
-        if (successRef.current) {
-          gsap.fromTo(
-            successRef.current,
-            { scale: 0.8, opacity: 0 },
-            { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)" }
-          );
-          // Animate the checkmark
-          const check = successRef.current.querySelector(".success-check");
-          if (check) {
-            gsap.fromTo(
-              check,
-              { scale: 0, rotation: -180 },
-              { scale: 1, rotation: 0, duration: 0.8, ease: "elastic.out(1, 0.5)", delay: 0.2 }
-            );
-          }
-          // Stagger text elements
-          const texts = successRef.current.querySelectorAll(".success-text");
-          gsap.fromTo(
-            texts,
-            { y: 20, opacity: 0 },
-            { y: 0, opacity: 1, stagger: 0.1, duration: 0.5, ease: WIZARD_EASINGS.stepEnter, delay: 0.4 }
-          );
-        }
-      }, 50);
+      setPaymentState("idle");
+      onPay();
     }, 1500);
   };
 
-  if (paymentState === "success") {
-    return (
-      <div
-        ref={successRef}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: mobile ? "40px 24px" : "60px 40px",
-          textAlign: "center",
-        }}
-      >
-        <div
-          className="success-check"
-          style={{
-            width: 80,
-            height: 80,
-            borderRadius: "50%",
-            background: GRADIENTS.goldBtn,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            marginBottom: 24,
-            boxShadow: `0 12px 40px rgba(227, 182, 3, 0.3)`,
-          }}
-        >
-          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-            <path d="M8 18L15 25L28 11" stroke={COLORS.dark} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-        <h2
-          className="success-text"
-          style={{
-            fontFamily: "'Fredoka', sans-serif",
-            fontSize: mobile ? 24 : 30,
-            fontWeight: 800,
-            color: "white",
-            marginBottom: 8,
-          }}
-        >
-          Je Boksie is klaar!
-        </h2>
-        <p
-          className="success-text"
-          style={{
-            fontFamily: "'Nunito', sans-serif",
-            fontSize: mobile ? 14 : 16,
-            color: "rgba(255,255,255,0.6)",
-            marginBottom: 32,
-            lineHeight: 1.5,
-          }}
-        >
-          {recipientName
-            ? `Stuur de link naar ${recipientName} via WhatsApp`
-            : "Stuur de link via WhatsApp"}
-        </p>
-        <button
-          className="success-text"
-          style={{
-            background: "#25D366",
-            color: "white",
-            border: "none",
-            borderRadius: 8,
-            padding: mobile ? "14px 32px" : "16px 40px",
-            fontSize: mobile ? 15 : 16,
-            fontWeight: 800,
-            cursor: "pointer",
-            fontFamily: "'Nunito', sans-serif",
-            boxShadow: "0 8px 30px rgba(37, 211, 102, 0.35)",
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            transition: "transform 0.2s",
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.05)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-          </svg>
-          Deel via WhatsApp
-        </button>
-        <button
-          className="success-text"
-          style={{
-            background: "none",
-            border: "2px solid rgba(255,255,255,0.2)",
-            borderRadius: 8,
-            padding: mobile ? "10px 24px" : "12px 32px",
-            fontSize: mobile ? 13 : 14,
-            fontWeight: 700,
-            color: "white",
-            cursor: "pointer",
-            fontFamily: "'Nunito', sans-serif",
-            marginTop: 12,
-            transition: "transform 0.2s",
-          }}
-          onClick={() => window.location.href = "/"}
-        >
-          Terug naar home
-        </button>
-      </div>
-    );
-  }
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email);
 
   return (
     <div ref={contentRef}>
-      <h2
-        style={{
-          fontFamily: "'Fredoka', sans-serif",
-          fontSize: mobile ? 22 : 28,
-          fontWeight: 800,
-          color: "white",
-          textAlign: "center",
-          marginBottom: 8,
-        }}
-      >
-        Bijna klaar!
-      </h2>
-      <p
-        style={{
-          fontFamily: "'Nunito', sans-serif",
-          fontSize: mobile ? 14 : 15,
-          color: "rgba(255,255,255,0.6)",
-          textAlign: "center",
-          marginBottom: mobile ? 24 : 32,
-        }}
-      >
-        Controleer je Boksie en reken af
-      </p>
-
       {/* Summary card */}
       <div
         style={{
-          maxWidth: 400,
-          margin: "0 auto 24px",
-          background: COLORS.purpleMid,
-          borderRadius: 20,
-          padding: mobile ? "20px" : "24px",
-          boxShadow: "0 4px 16px rgba(73, 28, 111, 0.4)",
-          border: `1px solid rgba(227, 182, 3, 0.15)`,
+          maxWidth: 440,
+          margin: "0 auto 20px",
+          background: "rgba(255,255,255,0.06)",
+          borderRadius: 16,
+          padding: mobile ? "16px" : "20px",
+          border: "1px solid rgba(255,255,255,0.1)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-          <div
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 12,
-              background: `rgba(255,255,255,0.1)`,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 22,
-            }}
-          >
-            {occasionEmoji || "🎁"}
-          </div>
-          <div>
-            <div
-              style={{
-                fontFamily: "'Nunito', sans-serif",
-                fontSize: 15,
-                fontWeight: 800,
-                color: "white",
-              }}
-            >
-              {occasion || "Cadeau"}
-            </div>
-            <div
-              style={{
-                fontFamily: "'Nunito', sans-serif",
-                fontSize: 13,
-                color: "rgba(255,255,255,0.5)",
-              }}
-            >
-              {recipientName ? `Voor ${recipientName}` : "Boksie cadeau"}
-            </div>
-          </div>
-          <div
-            style={{
-              marginLeft: "auto",
-              fontFamily: "'Fredoka', sans-serif",
-              fontSize: 22,
-              fontWeight: 800,
-              color: COLORS.gold,
-            }}
-          >
-            €{amount || 0}
-          </div>
-        </div>
         <div
           style={{
-            borderTop: "1px solid rgba(255,255,255,0.1)",
-            paddingTop: 12,
-            display: "flex",
-            justifyContent: "space-between",
-            fontFamily: "'Nunito', sans-serif",
-            fontSize: 13,
-            color: "rgba(255,255,255,0.5)",
-          }}
-        >
-          <span>Totaal incl. servicekosten</span>
-          <span style={{ fontWeight: 800, color: COLORS.gold }}>€{amount || 0}</span>
-        </div>
-      </div>
-
-      {/* Payment methods */}
-      <div style={{ maxWidth: 400, margin: "0 auto 24px" }}>
-        <div
-          style={{
-            fontFamily: "'Nunito', sans-serif",
-            fontSize: 12,
-            fontWeight: 700,
-            color: "rgba(255,255,255,0.7)",
-            marginBottom: 10,
-            paddingLeft: 4,
-          }}
-        >
-          Betaalmethode
-        </div>
-
-        {/* iDEAL - selected */}
-        <div
-          style={{
-            background: `rgba(227, 182, 3, 0.08)`,
-            borderRadius: 14,
-            padding: "14px 16px",
-            border: `2px solid ${COLORS.gold}`,
             display: "flex",
             alignItems: "center",
-            gap: 12,
-            marginBottom: 8,
-            cursor: "pointer",
+            gap: 8,
+            marginBottom: 14,
+            fontFamily: "'Fredoka', sans-serif",
+            fontSize: mobile ? 14 : 16,
+            fontWeight: 700,
+            color: "white",
           }}
         >
-          <div
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 8,
-              background: "white",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontWeight: 800,
-              fontSize: 11,
-              color: "#CC0066",
-              fontFamily: "'Nunito', sans-serif",
-              border: "1px solid #eee",
-            }}
-          >
-            iDEAL
-          </div>
-          <span
-            style={{
-              fontFamily: "'Nunito', sans-serif",
-              fontSize: 14,
-              fontWeight: 700,
-              color: "white",
-            }}
-          >
-            iDEAL
-          </span>
-          <div
-            style={{
-              marginLeft: "auto",
-              width: 18,
-              height: 18,
-              borderRadius: "50%",
-              background: COLORS.gold,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-              <path d="M2 6L5 9L10 3" stroke={COLORS.dark} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
+          <span style={{ fontSize: 18 }}>📋</span> Jouw Boksie samenvatting
         </div>
 
-        {/* Other methods - disabled */}
+        {/* Summary rows */}
         {[
-          { name: "Apple Pay", label: "Binnenkort" },
-          { name: "Creditcard", label: "Binnenkort" },
-        ].map((method) => (
+          { label: "Gelegenheid", value: `${data.occasionEmoji || ""} ${data.occasion || "-"}`, editStep: 0 },
+          { label: "Bedrag", value: `€${data.amount || 0}`, editStep: 1 },
+          { label: "Voor", value: data.recipientName || "-", editStep: 2 },
+          { label: "Bericht", value: data.message ? `"${data.message.length > 40 ? data.message.slice(0, 40) + "..." : data.message}"` : "Geen bericht", editStep: 2 },
+        ].map((row, i) => (
           <div
-            key={method.name}
+            key={i}
             style={{
-              background: "rgba(255,255,255,0.03)",
-              borderRadius: 14,
-              padding: "14px 16px",
-              border: "2px solid rgba(255,255,255,0.08)",
               display: "flex",
+              justifyContent: "space-between",
               alignItems: "center",
-              gap: 12,
-              marginBottom: 8,
-              opacity: 0.5,
-              cursor: "not-allowed",
+              padding: "8px 0",
+              borderTop: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none",
             }}
           >
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 8,
-                background: "rgba(255,255,255,0.1)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 14,
-              }}
-            >
-              💳
-            </div>
             <span
               style={{
                 fontFamily: "'Nunito', sans-serif",
-                fontSize: 14,
-                fontWeight: 700,
+                fontSize: mobile ? 12 : 13,
                 color: "rgba(255,255,255,0.5)",
+                fontWeight: 600,
               }}
             >
-              {method.name}
+              {row.label}
             </span>
-            <span
-              style={{
-                marginLeft: "auto",
-                fontFamily: "'Nunito', sans-serif",
-                fontSize: 11,
-                fontWeight: 700,
-                color: "rgba(255,255,255,0.4)",
-                background: "rgba(255,255,255,0.08)",
-                borderRadius: 100,
-                padding: "3px 10px",
-              }}
-            >
-              {method.label}
-            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span
+                style={{
+                  fontFamily: "'Nunito', sans-serif",
+                  fontSize: mobile ? 13 : 14,
+                  fontWeight: 700,
+                  color: "white",
+                  maxWidth: 180,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {row.value}
+              </span>
+              <button
+                onClick={() => onGoToStep(row.editStep)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: COLORS.gold,
+                  fontSize: 12,
+                  cursor: "pointer",
+                  fontFamily: "'Nunito', sans-serif",
+                  fontWeight: 700,
+                  padding: "2px 4px",
+                }}
+              >
+                ✏️
+              </button>
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Pay button */}
-      <div style={{ maxWidth: 400, margin: "0 auto" }}>
+      {/* Upsells */}
+      <div style={{ maxWidth: 440, margin: "0 auto 20px" }}>
+        <div
+          style={{
+            fontFamily: "'Fredoka', sans-serif",
+            fontSize: mobile ? 14 : 16,
+            fontWeight: 700,
+            color: "white",
+            textAlign: "center",
+            marginBottom: 12,
+          }}
+        >
+          Maak het extra speciaal
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {UPSELL_OPTIONS.map((opt) => {
+            const isActive = data.upsells.includes(opt.id);
+            return (
+              <div
+                key={opt.id}
+                onClick={() => toggleUpsell(opt.id)}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  padding: mobile ? "12px 14px" : "14px 16px",
+                  borderRadius: 14,
+                  background: isActive ? `rgba(227, 182, 3, 0.1)` : "rgba(255,255,255,0.04)",
+                  border: isActive ? `2px solid ${COLORS.gold}` : "2px solid rgba(255,255,255,0.08)",
+                  cursor: "pointer",
+                  transition: "all 0.25s",
+                }}
+              >
+                <span style={{ fontSize: 22 }}>{opt.emoji}</span>
+                <div style={{ flex: 1 }}>
+                  <div
+                    style={{
+                      fontFamily: "'Nunito', sans-serif",
+                      fontSize: mobile ? 13 : 14,
+                      fontWeight: 700,
+                      color: "white",
+                    }}
+                  >
+                    {opt.label}
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "'Nunito', sans-serif",
+                      fontSize: 11,
+                      color: "rgba(255,255,255,0.4)",
+                    }}
+                  >
+                    {opt.desc}
+                  </div>
+                </div>
+                <div
+                  style={{
+                    fontFamily: "'Fredoka', sans-serif",
+                    fontSize: mobile ? 13 : 14,
+                    fontWeight: 700,
+                    color: isActive ? COLORS.gold : "rgba(255,255,255,0.5)",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  +€{opt.price.toFixed(2).replace(".", ",")}
+                </div>
+                {/* Toggle indicator */}
+                <div
+                  style={{
+                    width: 22,
+                    height: 22,
+                    borderRadius: "50%",
+                    background: isActive ? COLORS.gold : "rgba(255,255,255,0.1)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    transition: "all 0.2s",
+                    flexShrink: 0,
+                  }}
+                >
+                  {isActive && (
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                      <path d="M2 6L5 9L10 3" stroke={COLORS.dark} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Email + Total + Pay */}
+      <div style={{ maxWidth: 440, margin: "0 auto" }}>
+        {/* Email */}
+        <div style={{ marginBottom: 16 }}>
+          <label
+            style={{
+              fontFamily: "'Fredoka', sans-serif",
+              fontSize: mobile ? 11 : 12,
+              fontWeight: 600,
+              color: COLORS.gold,
+              textTransform: "uppercase",
+              letterSpacing: 1,
+              marginBottom: 6,
+              display: "block",
+              paddingLeft: 4,
+            }}
+          >
+            E-mailadres (voor bevestiging)
+          </label>
+          <input
+            type="email"
+            value={data.email}
+            onChange={(e) => onUpdateData({ email: e.target.value })}
+            placeholder="jouw@email.nl"
+            style={{
+              width: "100%",
+              padding: mobile ? "12px 16px" : "14px 20px",
+              borderRadius: 12,
+              border: `2px solid ${isEmailValid ? COLORS.gold : "rgba(255,255,255,0.15)"}`,
+              outline: "none",
+              fontFamily: "'Nunito', sans-serif",
+              fontSize: 16,
+              fontWeight: 600,
+              color: "white",
+              background: "rgba(255,255,255,0.08)",
+              transition: "border-color 0.3s",
+              boxSizing: "border-box",
+            }}
+            onFocus={(e) => { e.currentTarget.style.borderColor = COLORS.gold; e.currentTarget.style.boxShadow = `0 0 0 3px rgba(227, 182, 3, 0.15)`; }}
+            onBlur={(e) => { if (!isEmailValid) { e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)"; } e.currentTarget.style.boxShadow = "none"; }}
+          />
+        </div>
+
+        {/* Total */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            padding: "14px 0",
+            borderTop: "1px solid rgba(255,255,255,0.1)",
+            marginBottom: 16,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: "'Nunito', sans-serif",
+              fontSize: mobile ? 14 : 15,
+              fontWeight: 700,
+              color: "white",
+            }}
+          >
+            Totaal
+          </span>
+          <span
+            style={{
+              fontFamily: "'Fredoka', sans-serif",
+              fontSize: mobile ? 22 : 26,
+              fontWeight: 800,
+              color: COLORS.gold,
+            }}
+          >
+            €{totalAmount.toFixed(2).replace(".", ",")}
+          </span>
+        </div>
+
+        {/* Pay button */}
         <button
           onClick={handlePay}
-          disabled={paymentState === "loading"}
+          disabled={paymentState === "loading" || !isEmailValid}
           className="cta-gold"
           style={{
             width: "100%",
@@ -438,6 +338,8 @@ export default function StepPayment({
             alignItems: "center",
             justifyContent: "center",
             gap: 8,
+            opacity: !isEmailValid ? 0.5 : 1,
+            cursor: !isEmailValid || paymentState === "loading" ? "not-allowed" : "pointer",
           }}
         >
           {paymentState === "loading" ? (
@@ -455,9 +357,22 @@ export default function StepPayment({
               Even geduld...
             </>
           ) : (
-            `Afrekenen — €${amount || 0}`
+            <>🔒 Afrekenen met iDEAL — €{totalAmount.toFixed(2).replace(".", ",")}</>
           )}
         </button>
+
+        {/* Trust text */}
+        <p
+          style={{
+            fontFamily: "'Nunito', sans-serif",
+            fontSize: 11,
+            color: "rgba(255,255,255,0.35)",
+            textAlign: "center",
+            marginTop: 10,
+          }}
+        >
+          🔒 Veilig betalen · Geen account nodig
+        </p>
       </div>
     </div>
   );

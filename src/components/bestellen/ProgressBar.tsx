@@ -1,7 +1,6 @@
 "use client";
 
-import { WIZARD_STEPS } from "@/lib/constants";
-import { COLORS } from "@/lib/constants";
+import { WIZARD_STEPS, COLORS } from "@/lib/constants";
 
 interface ProgressBarProps {
   currentStep: number;
@@ -15,7 +14,7 @@ export default function ProgressBar({ currentStep, mobile }: ProgressBarProps) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: mobile ? "20px 24px 12px" : "28px 40px 16px",
+        padding: mobile ? "20px 16px 12px" : "28px 40px 16px",
         gap: 0,
       }}
     >
@@ -23,8 +22,7 @@ export default function ProgressBar({ currentStep, mobile }: ProgressBarProps) {
         const isCompleted = i < currentStep;
         const isActive = i === currentStep;
         const isFuture = i > currentStep;
-        const color = step.color;
-        const size = mobile ? 20 : 24;
+        const size = mobile ? 18 : 24;
 
         return (
           <div key={i} style={{ display: "flex", alignItems: "center" }}>
@@ -38,20 +36,24 @@ export default function ProgressBar({ currentStep, mobile }: ProgressBarProps) {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: mobile ? 10 : 11,
+                  fontSize: mobile ? 9 : 11,
                   fontWeight: 800,
                   fontFamily: "'Nunito', sans-serif",
-                  color: isCompleted || isActive ? "white" : "#999",
-                  background: isCompleted || isActive ? color : "white",
-                  border: isFuture ? "2px solid #ddd" : "2px solid transparent",
-                  boxShadow: isActive ? `0 0 0 4px ${color}33, 0 2px 8px ${color}44` : "none",
+                  color: isCompleted || isActive ? COLORS.dark : "rgba(255,255,255,0.3)",
+                  background: isCompleted
+                    ? "white"
+                    : isActive
+                    ? COLORS.gold
+                    : "rgba(255,255,255,0.15)",
+                  border: "none",
+                  boxShadow: isActive ? `0 0 0 4px rgba(227,182,3,0.2), 0 2px 8px rgba(227,182,3,0.3)` : "none",
                   transition: "all 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
                   animation: isActive ? "progressPulse 2s ease-in-out infinite" : "none",
                 }}
               >
                 {isCompleted ? (
-                  <svg width={mobile ? 10 : 12} height={mobile ? 10 : 12} viewBox="0 0 12 12" fill="none">
-                    <path d="M2 6L5 9L10 3" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <svg width={mobile ? 9 : 12} height={mobile ? 9 : 12} viewBox="0 0 12 12" fill="none">
+                    <path d="M2 6L5 9L10 3" stroke={COLORS.dark} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 ) : (
                   i + 1
@@ -63,7 +65,7 @@ export default function ProgressBar({ currentStep, mobile }: ProgressBarProps) {
                   style={{
                     fontSize: 11,
                     fontWeight: isActive ? 700 : 600,
-                    color: isActive ? color : isFuture ? "#999" : COLORS.dark,
+                    color: isActive ? COLORS.gold : isFuture ? "rgba(255,255,255,0.3)" : "white",
                     fontFamily: "'Nunito', sans-serif",
                     transition: "color 0.4s",
                     whiteSpace: "nowrap",
@@ -77,9 +79,9 @@ export default function ProgressBar({ currentStep, mobile }: ProgressBarProps) {
             {i < WIZARD_STEPS.length - 1 && (
               <div
                 style={{
-                  width: mobile ? 40 : 80,
+                  width: mobile ? 24 : 56,
                   height: 2,
-                  background: "#eee",
+                  background: "rgba(255,255,255,0.15)",
                   borderRadius: 1,
                   position: "relative",
                   overflow: "hidden",
@@ -93,7 +95,7 @@ export default function ProgressBar({ currentStep, mobile }: ProgressBarProps) {
                     left: 0,
                     height: "100%",
                     width: i < currentStep ? "100%" : "0%",
-                    background: WIZARD_STEPS[i + 1]?.color || color,
+                    background: COLORS.gold,
                     borderRadius: 1,
                     transition: "width 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
                   }}

@@ -1,10 +1,10 @@
 "use client";
 
-import { WIZARD_STEPS } from "@/lib/constants";
 import { COLORS, GRADIENTS } from "@/lib/constants";
 
 interface WizardNavProps {
   currentStep: number;
+  totalSteps: number;
   canContinue: boolean;
   isAnimating: boolean;
   mobile: boolean;
@@ -15,6 +15,7 @@ interface WizardNavProps {
 
 export default function WizardNav({
   currentStep,
+  totalSteps,
   canContinue,
   isAnimating,
   mobile,
@@ -23,7 +24,6 @@ export default function WizardNav({
   onBack,
 }: WizardNavProps) {
   const isFirst = currentStep === 0;
-  const isLast = currentStep === WIZARD_STEPS.length - 1;
 
   return (
     <div
@@ -62,7 +62,7 @@ export default function WizardNav({
         </button>
       )}
 
-      {/* Next / Pay button */}
+      {/* Next button */}
       <button
         onClick={onNext}
         disabled={!canContinue || isAnimating}
@@ -90,9 +90,7 @@ export default function WizardNav({
           width: mobile && isFirst ? "100%" : "auto",
         }}
       >
-        {isLast
-          ? `Afrekenen — €${amount || 0}`
-          : "Volgende →"}
+        Volgende →
       </button>
     </div>
   );
